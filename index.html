@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آزمون علوم هفتم</title>
+<style>
+body {
+  font-family: Tahoma, sans-serif;
+  background: #f0f4fa;
+  color: #24334a;
+  padding: 20px;
+  line-height: 2;
+}
+.container {
+  max-width: 650px;
+  margin: 20px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 3px 15px #0001;
+}
+h2 { color: #2457c5; }
+input[type=text] {
+  width: 95%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font: inherit;
+}
+button {
+  background: #2457c5;
+  color: white;
+  border: 0;
+  padding: 12px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  margin-top: 15px;
+}
+.option {
+  display: block;
+  background: #f2f5fa;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#timer {
+  color: #c34a24;
+  font-weight: bold;
+  font-size: 20px;
+}
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container" id="intro">
+<h2>آزمون علوم تجربی پایه هفتم</h2>
+<p>تعداد سؤالات: ۵ | زمان: ۱۰ دقیقه | نمره کل: ۲۰</p>
+
+<label>نام و نام خانوادگی:</label>
+<input type="text" id="student" placeholder="نام دانش‌آموز">
+
+<label>کلاس:</label>
+<input type="text" id="className" placeholder="مثلاً هفتم الف">
+
+<br>
+<button onclick="startQuiz()">شروع آزمون</button>
+</div>
+
+<div class="container hidden" id="quiz">
+<div>
+زمان باقی‌مانده: <span id="timer">10:00</span>
+</div>
+<p id="counter"></p>
+<h3 id="question"></h3>
+<div id="options"></div>
+<button onclick="nextQuestion()" id="nextBtn">سؤال بعدی</button>
+</div>
+
+<div class="container hidden" id="result">
+<h2>آزمون به پایان رسید</h2>
+<h3 id="score"></h3>
+<p id="status">نتیجه آزمون ثبت شد.</p>
+<p>از شرکت شما در آزمون سپاسگزاریم.</p>
+</div>
+
+<script>
+const SCRIPT_URL =
+"https://script.google.com/macros/s/AKfycby6e8E2FBWiOGZHI7wXVs8duVkkHFxjxQSvTI47k5OAr-1a3n0ms_JiMcgQSeGr_j7/exec";
+
+const questions = [
+{
+ q: "کدام گزینه یکی از حالت‌های اصلی ماده است؟",
+ o: ["نور", "جامد", "صدا", "گرما"],
+ a: 1
+},
+{
+ q: "گیاهان برای ساخت غذای خود بیشتر از کدام انرژی استفاده می‌کنند؟",
+ o: ["انرژی نور خورشید", "انرژی صوتی", "انرژی الکتریکی", "انرژی هسته‌ای"],
+ a: 0
+},
+{
+ q: "نیرو می‌تواند چه تغییری در جسم ایجاد کند؟",
+ o: ["تغییر سرعت یا جهت حرکت", "فقط تغییر رنگ", "فقط تغییر بو", "هیچ تغییری"],
+ a: 0
+},
+{
+ q: "آب خالص در فشار معمول هوا تقریباً در چه دمایی می‌جوشد؟",
+ o: ["صفر درجه", "۵۰ درجه", "۱۰۰ درجه", "۲۰۰ درجه"],
+ a: 2
+},
+{
+ q: "کوچک‌ترین واحد زنده سازنده بدن جانداران چیست؟",
+ o: ["اتم", "سلول", "بافت", "مولکول آب"],
+ a: 1
+}
+];
+
+let current = 0;
+let answers = [null, null, null, null, null];
+let timeLeft = 600;
+let timer;
+let finished = false;
+
+function startQuiz() {
+  if (!document.getElementById("student").value.trim()) {
+    alert("لطفاً نام دانش‌آموز را وارد کنید.");
+    return;
+  }
+
+  document.getElementById("intro").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+
+  showQuestion();
+  timer = setInterval(countdown, 1000);
+}
+
+function showQuestion() {
+  const q = questions[current];
+
+  document.getElementById("counter").textContent =
+    "سؤال " + (current + 1) + " از ۵";
+
+  document.getElementById("question").textContent = q.q;
+
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+
+  q.o.forEach((option, i) => {
+    const label = document.createElement("label");
+    label.className = "option";
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "answer";
+    radio.value = i;
+    radio.checked = answers[current] === i;
+
+    radio.addEventListener("change", function() {
+      answers[current] = i;
+    });
+
+    label.appendChild(radio);
+    label.appendChild(document.createTextNode(" " + option));
+    box.appendChild(label);
+  });
+
+  document.getElementById("nextBtn").textContent =
+    current === 4 ? "پایان آزمون" : "سؤال بعدی";
+}
+
+function nextQuestion() {
+  if (current < 4) {
+    current++;
+    showQuestion();
+  } else {
+    finishQuiz(false);
+  }
+}
+
+function countdown() {
+  timeLeft--;
+
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+
+  document.getElementById("timer").textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+
+  if (timeLeft <= 0) {
+    finishQuiz(true);
+  }
+}
+
+function finishQuiz(timeUp) {
+  if (finished) return;
+  finished = true;
+
+  clearInterval(timer);
+
+  let correct = 0;
+
+  questions.forEach((q, i) => {
+    if (answers[i] === q.a) correct++;
+  });
+
+  const score = correct * 4;
+
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+
+  document.getElementById("score").textContent =
+    "نمره شما: " + score + " از ۲۰";
+
+  document.getElementById("status").textContent =
+    "آزمون پایان یافت. پاسخ‌های صحیح نمایش داده نمی‌شوند.";
+
+  const data = {
+    student: document.getElementById("student").value.trim(),
+    className: document.getElementById("className").value.trim(),
+    score: score,
+    total: 20,
+    correct: correct,
+    answers: questions.map((q, i) => ({
+      question: q.q,
+      selected: answers[i] === null ? "بدون پاسخ" : q.o[answers[i]],
+      correct: q.o[q.a]
+    })),
+    submittedAt: new Date().toISOString()
+  };
+
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify(data)
+  }).catch(() => {
+    document.getElementById("status").textContent =
+      "ارسال نتیجه با مشکل روبه‌رو شد. اتصال ثبت نتایج باید بررسی شود.";
+  });
+}
+</script>
+
+</body>
+</html>
